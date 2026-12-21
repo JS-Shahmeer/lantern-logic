@@ -1,0 +1,76 @@
+# Builds an installable Android APK on every push to main and publishes it to GitHub Releases.
+# Stable download link (always the newest build):
+#   https://github.com/JS-Shahmeer/lantern-logic/releases/latest/download/lantern-logic.apk
+#
+# The APK is signed with the debug key from `expo prebuild`, which is fine for installing on
+# your own phone. Store releases need a real upload key (later, via EAS or a keystore secret).
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests and typecheck
+        run: |
+          npm test
+          npm run typecheck
+
+      - name: Generate the native Android project
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+
+      - name: Build release APK
+        working-directory: android
+        # arm64 + armv7 covers almost every Android phone and keeps the build fast.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk lantern-logic.apk
+
+      - name: Keep the APK as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lantern-logic-apk
+          path: lantern-logic.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Lantern Logic build ${{ github.run_number }}
+          body: |
+            Android test build from commit ${{ github.sha }}.
+            Download on your phone: https://github.com/${{ github.repository }}/releases/latest/download/lantern-logic.apk
+          files: lantern-logic.apk
+          make_latest: true
