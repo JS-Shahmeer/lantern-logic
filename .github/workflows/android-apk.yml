@@ -58,6 +58,32 @@ jobs:
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk lantern-logic.apk
 
+      - name: Verify the APK
+        # Fails the build if the APK is not properly signed, and records what phones it supports.
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose lantern-logic.apk | tee verify.txt
+          "$BT/aapt2" dump badging lantern-logic.apk > badging.txt
+          {
+            echo "Size: $(du -h lantern-logic.apk | cut -f1)"
+            echo "SHA-256: $(sha256sum lantern-logic.apk | cut -d' ' -f1)"
+            grep -E "^package:|^sdkVersion|^targetSdkVersion|^native-code" badging.txt
+            grep -E "Verified using v[0-9]+ scheme.*true" verify.txt
+          } > apk-info.txt
+          cat apk-info.txt
+          {
+            echo "Android test build from commit ${GITHUB_SHA}."
+            echo
+            echo "Download on your phone: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/lantern-logic.apk"
+            echo
+            echo "Needs Android 7.0 or newer. If install says \"problem parsing the package\", the download is usually incomplete: delete it, download again, and wait until it finishes before opening it."
+            echo
+            echo "APK check (sdkVersion 24 = Android 7.0):"
+            echo '```'
+            cat apk-info.txt
+            echo '```'
+          } > release-notes.md
+
       - name: Keep the APK as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
@@ -69,8 +95,6 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Lantern Logic build ${{ github.run_number }}
-          body: |
-            Android test build from commit ${{ github.sha }}.
-            Download on your phone: https://github.com/${{ github.repository }}/releases/latest/download/lantern-logic.apk
+          body_path: release-notes.md
           files: lantern-logic.apk
           make_latest: true
