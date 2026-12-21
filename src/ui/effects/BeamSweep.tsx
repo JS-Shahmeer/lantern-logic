@@ -13,10 +13,11 @@ interface Props {
   index: number;
   /** Changes on every placement so the sweep replays. */
   trigger: number;
+  reduceEffects?: boolean;
 }
 
-export function BeamSweep({ g, index, trigger }: Props) {
-  const reduced = useReducedMotion();
+export function BeamSweep({ g, index, trigger, reduceEffects = false }: Props) {
+  const reduced = useReducedMotion() || reduceEffects;
   const p = useSharedValue(reduced ? 1 : 0);
   const { x: cx, y: cy } = g.center(index);
   const W = g.px;

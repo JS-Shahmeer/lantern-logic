@@ -27,10 +27,11 @@ interface Props {
   g: BoardGeometry;
   /** The lantern that finished the level: the ripple starts here. */
   from: number;
+  reduceEffects?: boolean;
 }
 
-export function GlowUp({ level, g, from }: Props) {
-  const reduced = useReducedMotion();
+export function GlowUp({ level, g, from, reduceEffects = false }: Props) {
+  const reduced = useReducedMotion() || reduceEffects;
   const ripple = useSharedValue(reduced ? 1 : 0);
   const flies = useSharedValue(0);
   const { x: cx, y: cy } = g.center(from);

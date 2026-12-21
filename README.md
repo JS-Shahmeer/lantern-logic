@@ -12,6 +12,7 @@ npm start          # Expo dev server (scan the QR code with Expo Go; every libra
 npm test           # unit tests for the core modules and level packs
 npm run typecheck  # app + Node code
 npm run generate   # rebuild src/data/levels.json and daily.json
+python3 tools/sounds/make_sounds.py  # rebuild the sound effects
 ```
 
 Generator options: `npm run generate -- --count 1000 --daily 365 --seed 2026`. The same seed always produces the same levels.
@@ -19,7 +20,6 @@ Generator options: `npm run generate -- --count 1000 --daily 365 --seed 2026`. T
 ## Project layout
 
 ```
-App.tsx                app root: renders the game screen
 src/
   core/                pure TypeScript, no React: runs in the app, Node and the playable ad
     types.ts           Board, Mark, Level
@@ -31,11 +31,14 @@ src/
   state/               module 6: game logic (pure), Zustand store, saved progress
   ui/board/            module 7: Skia board, touch handling
   ui/effects/          module 8: beam sweep, short circuit, glow-up
-  ui/components/       night city skyline
-  screens/             game screen (until Expo Router screens in module 9)
+  ui/components/       buttons, screen frame, night city skyline
+  screens/             game screen shared by the level and daily routes
+  app/                 module 9: Expo Router screens (home, levels, play/[level], daily, city, settings)
+  feedback/            module 10: sounds and haptics for game events
 tools/
   generator/           module 4: level generator (logic + CLI)
   prototype/           the browser prototype of the game, for reference
+  sounds/              synthesizes the sound effects into assets/sounds
 __tests__/             node:test unit tests
 ```
 
@@ -51,8 +54,8 @@ __tests__/             node:test unit tests
 | 6 | State (Zustand + expo-sqlite kv-store) | Done |
 | 7 | Board UI (Skia) | Done |
 | 8 | Effects | Done: beam sweep, short circuit, glow-up ripple, fireflies |
-| 9 | Screens (Expo Router) | Partly: one game screen in `src/screens`, moves to `src/app` next |
-| 10 | Sound and haptics | To do |
+| 9 | Screens (Expo Router) | Done: home, levels, play, daily, night city, settings |
+| 10 | Sound and haptics | Done: synthesized sounds, expo-audio, expo-haptics, mute settings |
 | 11 | Ads (AdMob) | To do |
 | 12 | Remove-ads purchase | To do |
 | 13 | Analytics (Firebase) | To do |

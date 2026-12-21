@@ -21,6 +21,13 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "backgroundColor": "#0B1026"
+    "backgroundColor": "#0B1026",
+    "scheme": "lanternlogic",
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

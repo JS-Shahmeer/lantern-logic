@@ -25,16 +25,18 @@ interface Props {
   onDragOver: (i: number) => void;
   /** Called with true while a finger is on the board, so a parent ScrollView can stop scrolling. */
   onTouchActive?: (active: boolean) => void;
+  /** Player setting: skip sweeps, shakes, ripples and fireflies. */
+  reduceEffects?: boolean;
 }
 
-export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive }: Props) {
+export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive, reduceEffects = false }: Props) {
   const { level, board, event, eventId, status } = game;
   const g = useMemo(() => boardGeometry(level.size, px), [level.size, px]);
   const light = useMemo(() => computeLight(level, board), [level, board]);
 
   const placedIndex = event.type === 'placed' || (event.type === 'hint' && event.kind === 'place') ? event.index : -1;
   const shortIndex = event.type === 'short-circuit' ? event.index : -1;
-  const transform = useShake(eventId, shortIndex >= 0);
+  const transform = useShake(eventId, shortIndex >= 0, reduceEffects);
 
   // Touch handling: one cell touched and released is a tap; moving to another cell starts a drag.
   const touch = useRef<{ start: number; dragging: boolean; seen: Set<number> } | null>(null);
@@ -86,8 +88,8 @@ export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive 
             <Group clip={{ rect: { x: 0, y: 0, width: px, height: px }, rx: 16, ry: 16 }}>
               <Gardens level={level} g={g} />
               {status !== 'won' && <LightLayer light={light} board={board} g={g} sweeping={placedIndex} />}
-              {placedIndex >= 0 && status !== 'won' && <BeamSweep key={eventId} g={g} index={placedIndex} trigger={eventId} />}
-              {status === 'won' && event.type === 'won' && <GlowUp level={level} g={g} from={event.index} />}
+              {placedIndex >= 0 && status !== 'won' && <BeamSweep key={eventId} g={g} index={placedIndex} trigger={eventId} reduceEffects={reduceEffects} />}
+              {status === 'won' && event.type === 'won' && <GlowUp level={level} g={g} from={event.index} reduceEffects={reduceEffects} />}
               <Marks board={board} g={g} />
               {shortIndex >= 0 && <ShortCircuit key={eventId} g={g} index={shortIndex} trigger={eventId} />}
             </Group>

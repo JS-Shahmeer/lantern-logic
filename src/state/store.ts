@@ -1,25 +1,31 @@
 /**
- * Module 6: Zustand store. Connects the pure game logic (game.ts) to the UI and saved progress.
+ * Module 6: Zustand store. Connects the pure game logic (game.ts) to the UI,
+ * saved progress (progress.ts) and settings (settings.ts).
  */
 import { create } from 'zustand';
 import { dayNumber, getDailyLevel, getLevel } from '../data';
 import * as game from './game';
 import { GameState } from './game';
-import { KeyValueStore, loadProgress, Progress, recordWin, saveProgress } from './progress';
+import { emptyProgress, KeyValueStore, loadProgress, Progress, recordWin, saveProgress } from './progress';
+import { loadSettings, saveSettings, Settings } from './settings';
 
 export interface GameStore {
   game: GameState;
   progress: Progress;
-  startLevel: (n: number) => void;
-  startDaily: () => void;
+  settings: Settings;
+  /** Opens level n, keeping the current game if it is already that level and unfinished. */
+  openLevel: (n: number) => void;
+  /** Opens today's Daily Lantern, keeping today's game in progress if there is one. */
+  openDaily: () => void;
   restart: () => void;
-  nextLevel: () => void;
   tap: (i: number) => void;
   beginDrag: (i: number) => void;
   dragOver: (i: number) => void;
   undo: () => void;
   hint: () => void;
   refillHearts: () => void;
+  updateSettings: (patch: Partial<Settings>) => void;
+  resetProgress: () => void;
 }
 
 export function createGameStore(storage: KeyValueStore, now: () => number = Date.now) {
@@ -48,17 +54,24 @@ export function createGameStore(storage: KeyValueStore, now: () => number = Date
     return {
       game: game.newGame(getLevel(initialProgress.currentLevel), 'levels', initialProgress.currentLevel, now()),
       progress: initialProgress,
+      settings: loadSettings(storage),
 
-      startLevel: (n) => set({ game: game.newGame(getLevel(n), 'levels', n, now()) }),
-      startDaily: () => {
+      openLevel: (n) => {
+        const g = get().game;
+        if (g.mode === 'levels' && g.levelNumber === n && g.status !== 'won') return;
+        set({ game: game.newGame(getLevel(n), 'levels', n, now()) });
+      },
+      openDaily: () => {
         const today = new Date(now());
-        set({ game: game.newGame(getDailyLevel(today), 'daily', dayNumber(today), now()) });
+        const day = dayNumber(today);
+        const g = get().game;
+        if (g.mode === 'daily' && g.levelNumber === day && g.status !== 'won') return;
+        set({ game: game.newGame(getDailyLevel(today), 'daily', day, now()) });
       },
       restart: () => {
         const { mode, levelNumber, level } = get().game;
         set({ game: game.newGame(level, mode, levelNumber, now()) });
       },
-      nextLevel: () => get().startLevel(get().progress.currentLevel),
 
       tap: (i) => apply((s) => game.tap(s, i, now())),
       beginDrag: (i) => apply((s) => game.beginDrag(s, i)),
@@ -66,6 +79,17 @@ export function createGameStore(storage: KeyValueStore, now: () => number = Date
       undo: () => apply(game.undo),
       hint: () => apply((s) => game.hint(s, now())),
       refillHearts: () => apply(game.refillHearts),
+
+      updateSettings: (patch) => {
+        const settings = { ...get().settings, ...patch };
+        saveSettings(storage, settings);
+        set({ settings });
+      },
+      resetProgress: () => {
+        const progress = emptyProgress();
+        saveProgress(storage, progress);
+        set({ progress, game: game.newGame(getLevel(1), 'levels', 1, now()) });
+      },
     };
   });
 }

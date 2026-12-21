@@ -46,8 +46,8 @@ export function ShortCircuit({ g, index, trigger }: Props) {
 }
 
 /** Horizontal shake offset for the whole board, replayed whenever `trigger` changes. */
-export function useShake(trigger: number, active: boolean) {
-  const reduced = useReducedMotion();
+export function useShake(trigger: number, active: boolean, reduceEffects = false) {
+  const reduced = useReducedMotion() || reduceEffects;
   const dx = useSharedValue(0);
   useEffect(() => {
     if (!active || reduced) return;
