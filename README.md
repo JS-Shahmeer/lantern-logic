@@ -8,7 +8,7 @@ Place one lantern in every row, every column and every coloured garden. Lanterns
 
 ```bash
 npm install
-npm start          # Expo dev server (scan the QR code with Expo Go)
+npm start          # Expo dev server (scan the QR code with Expo Go; every library used runs in Expo Go)
 npm test           # unit tests for the core modules and level packs
 npm run typecheck  # app + Node code
 npm run generate   # rebuild src/data/levels.json and daily.json
@@ -19,7 +19,7 @@ Generator options: `npm run generate -- --count 1000 --daily 365 --seed 2026`. T
 ## Project layout
 
 ```
-App.tsx                temporary screen (replaced by the real board in modules 7-9)
+App.tsx                app root: renders the game screen
 src/
   core/                pure TypeScript, no React: runs in the app, Node and the playable ad
     types.ts           Board, Mark, Level
@@ -28,6 +28,11 @@ src/
     lighting/          module 2: lit cells, shadow cells, short circuits
     solver/            module 3: solution counting, hints, difficulty rating
   data/                module 5: level packs + loader, Daily Lantern by date
+  state/               module 6: game logic (pure), Zustand store, saved progress
+  ui/board/            module 7: Skia board, touch handling
+  ui/effects/          module 8: beam sweep, short circuit, glow-up
+  ui/components/       night city skyline
+  screens/             game screen (until Expo Router screens in module 9)
 tools/
   generator/           module 4: level generator (logic + CLI)
   prototype/           the browser prototype of the game, for reference
@@ -43,10 +48,10 @@ __tests__/             node:test unit tests
 | 3 | Solver | Done |
 | 4 | Generator | Done: 1,000 levels + 365 daily puzzles, all unique and solvable without guessing |
 | 5 | Level data | Done |
-| 6 | State (Zustand + MMKV) | Next |
-| 7 | Board UI (Skia) | Next |
-| 8 | Effects | Next |
-| 9 | Screens (Expo Router) | To do |
+| 6 | State (Zustand + expo-sqlite kv-store) | Done |
+| 7 | Board UI (Skia) | Done |
+| 8 | Effects | Done: beam sweep, short circuit, glow-up ripple, fireflies |
+| 9 | Screens (Expo Router) | Partly: one game screen in `src/screens`, moves to `src/app` next |
 | 10 | Sound and haptics | To do |
 | 11 | Ads (AdMob) | To do |
 | 12 | Remove-ads purchase | To do |
