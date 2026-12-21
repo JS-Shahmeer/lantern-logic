@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Logic</title>
+<meta name="claude:search" content="A playable logic puzzle prototype set in a night garden. Place one glowing lantern in every row, column and coloured garden so no two lanterns touch; each lantern casts light beams that rule out cells, and solving lights up the whole board. Similar to Star Battle, Queens and Meowdoku, with levels, a daily puzzle and a city skyline that lights up as you progress.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1026;--bg2:#121a3d;--ink:#eef0ff;--mute:#9aa3d1;--gold:#ffd36b;--gold2:#fff3c4;--red:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d2a66 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:600 16px Fredoka,Nunito,sans-serif;min-height:44px;border-radius:12px;border:0;cursor:pointer;color:var(--ink);background:var(--bg2);padding:0 16px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:34px;color:var(--gold2);text-shadow:0 0 18px #ffd36b88}
+.tabs{display:flex;gap:6px;background:#0006;padding:4px;border-radius:14px}
+.tabs button{background:transparent;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--bg2);color:var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 10px;color:var(--mute);font-weight:700}
+.bar strong{color:var(--ink);font:600 20px Fredoka,sans-serif}
+#hearts{letter-spacing:3px;font-size:20px;color:var(--red)}
+</style>
+<div class="wrap">
+<header>
+  <h1>Lantern Logic</h1>
+  <div class="tabs" role="group" aria-label="Mode">
+    <button id="tLevels" aria-pressed="true">Levels</button>
+    <button id="tDaily" aria-pressed="false">Daily Lantern</button>
+  </div>
+</header>
+<div class="bar"><span><strong id="lvlName">Level 1</strong> <span id="size"></span></span><span id="timer">0:00</span><span id="hearts" aria-label="Hearts">♥♥♥</span></div>
+
+<style>
+.stage{position:relative}
+#board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px #05081a,0 20px 60px #000a,0 0 80px #3b4fbf33;touch-action:none;user-select:none;-webkit-user-select:none;background:#05081a}
+.c{position:relative;aspect-ratio:1;display:grid;place-items:center;background:color-mix(in srgb,var(--g) 24%,#0b1026);transition:background .5s;cursor:pointer}
+.c::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff3c4 0,#ffd36b66 40%,transparent 75%);opacity:0;transition:opacity .25s;transition-delay:var(--d,0ms);pointer-events:none}
+.c.wash::after{opacity:.16}.c.glow::after{opacity:.38}.c.h::after,.c.vv::after{opacity:.3}
+.c.h::before{content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,#ffd36b,#fff8dc,#ffd36b);box-shadow:0 0 10px 2px #ffd36baa;animation:gx .22s backwards;animation-delay:var(--d,0ms);z-index:1}
+.c i{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:linear-gradient(#ffd36b,#fff8dc,#ffd36b);box-shadow:0 0 10px 2px #ffd36baa;display:none;z-index:1}
+.c.vv i{display:block;animation:gy .22s backwards;animation-delay:var(--d,0ms)}
+@keyframes gx{from{transform:scaleX(0)}}@keyframes gy{from{transform:scaleY(0)}}
+.c b{position:relative;z-index:2;font:700 clamp(16px,5vw,26px) Fredoka,sans-serif;color:#ffffff55;width:72%;display:grid;place-items:center;pointer-events:none}
+.c b svg{width:100%;height:auto;filter:drop-shadow(0 0 8px #ffd36b) drop-shadow(0 0 18px #ffb84a99);animation:pop .3s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
+.c.zap{animation:shake .45s;background:#5a1020!important}
+.c.zap b svg{filter:grayscale(1) brightness(.6) drop-shadow(0 0 10px var(--red));animation:fizz .5s steps(2) infinite}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes fizz{50%{opacity:.25}}
+.c.hint{animation:pulse 1s 2}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 4px #fff}}
+#board.win .c{background:color-mix(in srgb,var(--g) 92%,#fff);transition:background .6s;transition-delay:var(--d,0ms)}
+#board.win .c::after{opacity:0}#board.win .c.h::before,#board.win .c i{opacity:0;transition:opacity .4s}
+#board.win .c b{color:transparent}
+.ff{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff6b0;box-shadow:0 0 10px 4px #ffd36b;pointer-events:none;animation:fly 2.6s ease-out forwards;z-index:5}
+@keyframes fly{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.veil{position:absolute;inset:0;display:none;place-items:center;background:#0b1026cc;border-radius:16px;z-index:9;text-align:center;padding:20px;backdrop-filter:blur(3px)}
+.veil.show{display:grid}
+.veil h2{font-size:38px;color:var(--gold2);text-shadow:0 0 20px #ffd36b}
+.veil p{color:var(--mute);margin:8px 0 18px}
+.veil .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cta{background:linear-gradient(#ffdf85,#f5b83d);color:#2a1a00}
+#msg{min-height:24px;text-align:center;color:var(--mute);margin-top:10px;font-weight:600}
+</style>
+<div class="stage" id="stage">
+  <div id="board" aria-label="Puzzle board"></div>
+  <div class="veil" id="winV"><div><h2>Board lit!</h2><p id="winTxt"></p><div class="row"><button class="cta" id="nextB">Next level</button></div></div></div>
+  <div class="veil" id="heartV"><div><h2>Out of hearts</h2><p>In the app, a short rewarded ad refills your hearts.</p><div class="row"><button class="cta" id="refillB">Refill hearts</button><button id="restartB2">Restart level</button></div></div></div>
+  <div class="veil" id="loadV"><div><h2>Lighting lanterns…</h2><p>Building a puzzle with exactly one solution.</p></div></div>
+</div>
+<p id="msg"></p>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.ctl button{padding:0 6px}
+</style>
+<div class="ctl">
+  <button id="undoB">Undo</button>
+  <button id="hintB">Hint</button>
+  <button id="resetB">Restart</button>
+  <button id="soundB" aria-pressed="true">Sound on</button>
+</div>
+
+<style>
+.how{margin-top:26px;background:#ffffff08;border-radius:16px;padding:16px 18px}
+.how h2{font-size:22px;color:var(--gold2);margin-bottom:6px}
+.how ul{margin:0;padding-left:20px;color:#cfd4f5}
+.how li{margin:3px 0}
+.sky{margin-top:22px}
+.sky h2{font-size:22px;color:var(--gold2)}
+.sky p{color:var(--mute);margin:4px 0 10px}
+#city{display:flex;align-items:flex-end;gap:6px;height:150px;padding:0 4px;border-bottom:3px solid #1c2554}
+.bld{flex:1;background:#141c44;border-radius:4px 4px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px 7px;align-content:start}
+.w{height:9px;border-radius:2px;background:#1f2a5c}
+.w.on{background:#ffd36b;box-shadow:0 0 8px #ffd36b}
+.note{color:#6f78a8;font-size:13px;margin-top:18px;text-align:center}
+</style>
+<section class="how">
+  <h2>How to play</h2>
+  <ul>
+    <li>Place one lantern in every row, every column and every coloured garden.</li>
+    <li>Lanterns can't touch, not even diagonally.</li>
+    <li>Tap a cell once for ×, twice for a lantern, three times to clear. Drag to mark many × at once.</li>
+    <li>Each lantern lights up the cells it rules out. Play in the shadows. A lantern on a lit cell short-circuits and costs a heart.</li>
+  </ul>
+</section>
+<section class="sky">
+  <h2>Night city</h2>
+  <p id="skyTxt"></p>
+  <div id="city"></div>
+</section>
+<p class="note">Prototype of the game's core and the "Light the dark" hook. Levels are generated in your browser.</p>
+</div>
+
+<script>
+{
+const COL=['#ff4f8b','#f7a531','#4cc9f0','#8b7bff','#3ddc97','#ff6b4a','#ffe14d','#2ec4b6'];
+const LANTERN='<svg viewBox="0 0 40 48"><rect x="16" y="1" width="8" height="5" rx="2" fill="#7a4b12"/><path d="M8 12c0-4 5-6 12-6s12 2 12 6v22c0 4-5 7-12 7S8 38 8 34z" fill="#ffd36b"/><path d="M14 9v30M20 6v35M26 9v30" stroke="#f0a92e" stroke-width="2"/><ellipse cx="20" cy="22" rx="6" ry="9" fill="#fff8dc"/><rect x="14" y="40" width="12" height="6" rx="2" fill="#7a4b12"/></svg>';
+const $=id=>document.getElementById(id);
+let S={};try{S=JSON.parse(localStorage.getItem('lanternLogic')||'{}')}catch(e){}
+S.level=S.level||1;S.solved=S.solved||0;S.streak=S.streak||0;
+const save=()=>{try{localStorage.setItem('lanternLogic',JSON.stringify(S))}catch(e){}};
+
+/* ---------- core: rng, generator, solver ---------- */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(a,R)=>{for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function perm(N,R){const p=[],used=Array(N).fill(false);
+  const go=r=>{if(r===N)return true;for(const c of shuffle([...Array(N).keys()],R)){if(used[c]||(r&&Math.abs(c-p[r-1])<2))continue;used[c]=true;p[r]=c;if(go(r+1))return true;used[c]=false}return false};
+  go(0);return p}
+function grow(N,sol,R){const g=Array.from({length:N},()=>Array(N).fill(-1));sol.forEach((c,r)=>g[r][c]=r);
+  const D=[[1,0],[-1,0],[0,1],[0,-1]];let left=N*N-N;
+  while(left){const f=[];
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c]<0){const ns=[];for(const[a,b]of D){const y=r+a,x=c+b;if(y>=0&&x>=0&&y<N&&x<N&&g[y][x]>=0)ns.push(g[y][x])}if(ns.length)f.push([r,c,ns])}
+    const[r,c,ns]=f[R()*f.length|0];g[r][c]=ns[R()*ns.length|0];left--}
+  return g}
+function countSol(N,g,lim){let n=0;const uc=Array(N).fill(false),ug=Array(N).fill(false);
+  const go=(r,prev)=>{if(r===N){n++;return}for(let c=0;c<N&&n<lim;c++){const k=g[r][c];if(uc[c]||ug[k]||Math.abs(c-prev)<2)continue;uc[c]=ug[k]=true;go(r+1,c);uc[c]=ug[k]=false}};
+  go(0,-9);return n}
+function generate(N,seed){const R=rng(seed);let last;
+  for(let i=0;i<30000;i++){const s=perm(N,R),g=grow(N,s,R);last={N,g,s};if(countSol(N,g,2)===1)return last}
+  return last}
+const sizeFor=l=>l<=5?5:l<=30?6:l<=80?7:8;
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+
+/* ---------- state ---------- */
+let mode='levels',num=S.level,L=null,cells=[],hist=[],hearts=3,won=false,t0=0,tick=null,busy=false,soundOn=true,hints=0;
+const board=$('board'),stage=$('stage');let els=[];
+
+function load(m,n,restore){mode=m;num=n;busy=true;$('loadV').classList.add('show');
+  $('tLevels').setAttribute('aria-pressed',m==='levels');$('tDaily').setAttribute('aria-pressed',m==='daily');
+  setTimeout(()=>{
+    L=m==='daily'?generate(7,today()*7+3):generate(sizeFor(n),n*7919+17);
+    cells=restore&&restore.cells&&restore.cells.length===L.N*L.N?restore.cells:Array(L.N*L.N).fill(0);
+    hearts=restore&&restore.hearts!=null?restore.hearts:3;hist=[];won=false;hints=0;
+    build();render(-1);updHud();$('loadV').classList.remove('show');$('winV').classList.remove('show');$('heartV').classList.toggle('show',hearts<=0);
+    t0=Date.now()-((restore&&restore.el)||0);clearInterval(tick);tick=setInterval(updTime,1000);updTime();busy=false;msg('');
+  },30)}
+
+function build(){const N=L.N,g=L.g;board.style.setProperty('--n',N);board.classList.remove('win');board.innerHTML='';els=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const e=document.createElement('div');e.className='c';e.dataset.i=r*N+c;
+    e.style.setProperty('--g',COL[g[r][c]]);
+    const sh=[],B='#05081a';
+    if(r>0&&g[r-1][c]!==g[r][c])sh.push(`inset 0 3px 0 ${B}`);if(r<N-1&&g[r+1][c]!==g[r][c])sh.push(`inset 0 -3px 0 ${B}`);
+    if(c>0&&g[r][c-1]!==g[r][c])sh.push(`inset 3px 0 0 ${B}`);if(c<N-1&&g[r][c+1]!==g[r][c])sh.push(`inset -3px 0 0 ${B}`);
+    sh.push('inset 0 0 0 .5px #ffffff14');e.style.boxShadow=sh.join(',');
+    e.innerHTML='<i></i><b></b>';board.appendChild(e);els.push(e)}
+  $('lvlName').textContent=mode==='daily'?'Daily Lantern':'Level '+num;$('size').textContent=N+'×'+N}
+
+/* lighting: which cells each lantern rules out */
+function light(){const N=L.N,g=L.g,h=new Set(),v=new Set(),glow=new Set(),wash=new Set();
+  cells.forEach((x,i)=>{if(x!==2)return;const r=i/N|0,c=i%N;
+    for(let k=0;k<N;k++){if(k!==c)h.add(r*N+k);if(k!==r)v.add(k*N+c)}
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,z=c+b;if((a||b)&&y>=0&&z>=0&&y<N&&z<N)glow.add(y*N+z)}
+    for(let y=0;y<N;y++)for(let z=0;z<N;z++)if(g[y][z]===g[r][c]&&!(y===r&&z===c))wash.add(y*N+z)});
+  return{h,v,glow,wash}}
+const blocked=(i,Lt)=>Lt.h.has(i)||Lt.v.has(i)||Lt.glow.has(i)||Lt.wash.has(i);
+
+function render(from){const N=L.N,Lt=light();
+  els.forEach((e,i)=>{const was=e.classList.contains('h')||e.classList.contains('vv')||e.classList.contains('glow')||e.classList.contains('wash');
+    const now=blocked(i,Lt);
+    if(from>=0&&now&&!was){const d=Math.abs((i/N|0)-(from/N|0))+Math.abs(i%N-from%N);e.style.setProperty('--d',d*40+'ms')}else if(!now)e.style.setProperty('--d','0ms');
+    e.classList.toggle('h',Lt.h.has(i)&&cells[i]!==2);e.classList.toggle('vv',Lt.v.has(i)&&cells[i]!==2);
+    e.classList.toggle('glow',Lt.glow.has(i));e.classList.toggle('wash',Lt.wash.has(i));
+    const b=e.querySelector('b'),val=String(cells[i]);if(b.dataset.v!==val){b.dataset.v=val;b.innerHTML=cells[i]===2?LANTERN:cells[i]===1?'×':''}});
+  snap()}
+
+/* ---------- audio ---------- */
+let ac=null;const A=()=>{if(!soundOn)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch(e){ac=null}return ac};
+const SC=[0,2,4,7,9,12,14,16,19,21];
+function tone(f,t=0,dur=.9,type='sine',vol=.18){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+dur);o.connect(g).connect(a.destination);o.start(s);o.stop(s+dur)}
+const chime=k=>{const f=523.25*2**(SC[Math.min(k,9)]/12);tone(f);tone(f*2,.0,.5,'triangle',.05)};
+function fizzle(){const a=A();if(!a)return;const n=a.sampleRate*.35,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)*(i%800<400?1:.3);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=2200;g.gain.value=.25;s.buffer=buf;s.connect(f).connect(g).connect(a.destination);s.start()}
+const winSound=()=>[0,4,7,12,16].forEach((x,i)=>tone(392*2**(x/12),i*.12,1.6,'sine',.14));
+
+/* ---------- actions ---------- */
+const push=()=>{hist.push(cells.slice());if(hist.length>200)hist.shift()};
+const msg=t=>$('msg').textContent=t;
+function tap(i){if(won||busy||hearts<=0)return;const v=cells[i],nx=v===0?1:v===1?2:0;
+  if(nx===2){if(blocked(i,light()))return zap(i);push();cells[i]=2;render(i);chime(cells.filter(x=>x===2).length-1);checkWin(i)}
+  else{push();cells[i]=nx;render(-1)}}
+function zap(i){const e=els[i],b=e.querySelector('b');b.innerHTML=LANTERN;b.dataset.v='z';e.classList.add('zap');fizzle();
+  hearts--;updHud();msg('Short circuit! That cell is already lit.');navigator.vibrate&&navigator.vibrate([30,40,30]);
+  setTimeout(()=>{e.classList.remove('zap');render(-1);if(hearts<=0)$('heartV').classList.add('show')},650)}
+function valid(){const N=L.N,pos=[];cells.forEach((x,i)=>x===2&&pos.push([i/N|0,i%N]));if(pos.length!==N)return false;
+  const R=new Set(),C=new Set(),G=new Set();for(const[r,c]of pos){R.add(r);C.add(c);G.add(L.g[r][c])}
+  if(R.size<N||C.size<N||G.size<N)return false;
+  for(const[a,b]of pos)for(const[c,d]of pos)if((a!==c||b!==d)&&Math.abs(a-c)<2&&Math.abs(b-d)<2)return false;return true}
+function checkWin(from){if(!valid())return;won=true;clearInterval(tick);const N=L.N;
+  els.forEach((e,i)=>{const d=Math.max(Math.abs((i/N|0)-(from/N|0)),Math.abs(i%N-from%N));e.style.setProperty('--d',(250+d*110)+'ms')});
+  setTimeout(()=>{board.classList.add('win');winSound();fireflies()},250);
+  const tm=$('timer').textContent;
+  if(mode==='levels'){if(num===S.level){S.level++;S.solved++}}
+  else{const t=today();if(S.lastDaily!==t){S.streak=S.lastDaily===prevDay()?S.streak+1:1;S.lastDaily=t;S.solved++}}
+  save();sky();
+  $('winTxt').textContent=mode==='daily'?`Lit in ${tm}. Streak: ${S.streak} day${S.streak>1?'s':''}. A new window glows in the city.`:`Lit in ${tm}${hints?` with ${hints} hint${hints>1?'s':''}`:''}. A new window glows in the city.`;
+  $('nextB').textContent=mode==='daily'?'Back to levels':'Next level';
+  setTimeout(()=>$('winV').classList.add('show'),2300);msg('');navigator.vibrate&&navigator.vibrate(120)}
+function prevDay(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function fireflies(){const w=stage.clientWidth;for(let k=0;k<22;k++){const f=document.createElement('div');f.className='ff';
+  f.style.left=Math.random()*w+'px';f.style.top=(40+Math.random()*(w-40))+'px';f.style.setProperty('--x',(Math.random()*80-40)+'px');f.style.setProperty('--y',(-60-Math.random()*120)+'px');f.style.animationDelay=(Math.random()*.9)+'s';
+  stage.appendChild(f);setTimeout(()=>f.remove(),4000)}}
+function hint(){if(won||busy||hearts<=0)return;const N=L.N;
+  const wrong=cells.findIndex((x,i)=>x===2&&L.s[i/N|0]!==i%N);
+  if(wrong>=0){push();cells[wrong]=0;render(-1);flash(wrong);hints++;return msg('Hint: that lantern was in the wrong place.')}
+  for(let r=0;r<N;r++){const i=r*N+L.s[r];if(cells[i]!==2){push();cells[i]=2;render(i);chime(cells.filter(x=>x===2).length-1);flash(i);hints++;msg('Hint: a lantern belongs here.');return checkWin(i)}}}
+const flash=i=>{els[i].classList.remove('hint');void els[i].offsetWidth;els[i].classList.add('hint')};
+function updHud(){$('hearts').textContent='♥'.repeat(Math.max(hearts,0))+'♡'.repeat(3-Math.max(hearts,0))}
+function updTime(){if(won)return;const s=(Date.now()-t0)/1000|0;$('timer').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+
+/* drag to mark × */
+let down=null,moved=false,dragged=new Set();
+const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);const c=e&&e.closest&&e.closest('.c');return c&&board.contains(c)?+c.dataset.i:-1};
+board.addEventListener('pointerdown',e=>{const i=cellAt(e.clientX,e.clientY);if(i<0)return;down=i;moved=false;dragged=new Set([i]);A()});
+board.addEventListener('pointermove',e=>{if(down==null||won||busy||hearts<=0)return;const i=cellAt(e.clientX,e.clientY);if(i<0||dragged.has(i))return;
+  if(!moved){moved=true;push();if(cells[down]===0)cells[down]=1}
+  dragged.add(i);if(cells[i]===0)cells[i]=1;render(-1)});
+addEventListener('pointerup',()=>{if(down!=null&&!moved)tap(down);down=null});
+addEventListener('pointercancel',()=>{down=null});
+
+/* night city */
+const WIN=60;
+function sky(){const lit=Math.min(S.solved,WIN),h=[70,110,90,130,80,120,95];let k=0,html='';
+  for(const hh of h){const n=Math.round(WIN/h.length*(hh/100));let w='';for(let j=0;j<9;j++){w+=`<div class="w${k<lit&&j<n?' on':''}"></div>`;if(j<n)k++}html+=`<div class="bld" style="height:${hh}%">${w}</div>`}
+  $('city').innerHTML=html;$('skyTxt').textContent=`${S.solved} window${S.solved===1?'':'s'} lit. Every solved puzzle lights one more.`}
+
+/* buttons */
+$('undoB').onclick=()=>{if(won||!hist.length)return;cells=hist.pop();render(-1)};
+$('hintB').onclick=hint;
+$('resetB').onclick=()=>load(mode,num);
+$('restartB2').onclick=()=>load(mode,num);
+$('refillB').onclick=()=>{hearts=3;updHud();$('heartV').classList.remove('show');msg('Hearts refilled.');snap()};
+$('nextB').onclick=()=>load('levels',S.level);
+$('tLevels').onclick=()=>mode!=='levels'&&load('levels',S.level);
+$('tDaily').onclick=()=>mode!=='daily'&&load('daily',0);
+$('soundB').onclick=()=>{soundOn=!soundOn;$('soundB').textContent=soundOn?'Sound on':'Sound off';$('soundB').setAttribute('aria-pressed',soundOn)};
+
+/* keep the game across page reloads */
+const H=window.claude&&window.claude.hot;
+function snap(){H&&H.snapshot&&H.snapshot(()=>({mode,num,cells,hearts,el:Date.now()-t0}))}
+function start(d){sky();if(d&&d.mode)load(d.mode,d.num,d);else load('levels',S.level)}
+H&&H.ready?H.ready(start):start(H&&H.data||{});
+}
+</script>
+</body>
+</html>
