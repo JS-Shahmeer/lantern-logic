@@ -2,7 +2,7 @@
  * Module 8: short circuit. A burnt-out lantern flickers on a red cell for about 650 ms.
  * The board shake is driven by `useShake` and applied in Board.tsx.
  */
-import { Group, Rect } from '@shopify/react-native-skia';
+import { Group, RoundedRect, SkImage } from '@shopify/react-native-skia';
 import { useEffect } from 'react';
 import {
   Easing,
@@ -20,9 +20,10 @@ interface Props {
   g: BoardGeometry;
   index: number;
   trigger: number;
+  image: SkImage | null;
 }
 
-export function ShortCircuit({ g, index, trigger }: Props) {
+export function ShortCircuit({ g, index, trigger, image }: Props) {
   const flash = useSharedValue(0);
   useEffect(() => {
     flash.value = 1;
@@ -37,9 +38,9 @@ export function ShortCircuit({ g, index, trigger }: Props) {
 
   return (
     <Group>
-      <Rect x={x} y={y} width={g.cell} height={g.cell} color={colors.red} opacity={cellOpacity} />
+      <RoundedRect x={x + 2} y={y + 2} width={g.cell - 4} height={g.cell - 4} r={g.cell * 0.22} color={colors.red} opacity={cellOpacity} />
       <Group opacity={lampOpacity}>
-        <Lantern x={c.x} y={c.y} s={g.cell} dim />
+        <Lantern x={c.x} y={c.y} s={g.cell} image={image} dim />
       </Group>
     </Group>
   );

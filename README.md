@@ -62,3 +62,9 @@ __tests__/             node:test unit tests
 | 14 | Playable ad | After launch |
 
 See the design doc for the full plan.
+
+## Credits
+
+- Icons and the lantern: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT licence (`assets/icons/LICENSE-fluent-emoji.txt`). The app icon and splash are built from the Fluent "red paper lantern".
+- Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), SIL Open Font Licence.
+- Sound effects: original, synthesized by `tools/sounds/make_sounds.py`.

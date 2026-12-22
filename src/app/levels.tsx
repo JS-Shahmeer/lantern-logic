@@ -1,26 +1,72 @@
-/** Level select: every level as a tile. Solved levels show their best time; future levels are locked. */
+/** Level select: glossy tiles. Solved levels shine gold with their best time, the current one pulses, future ones are locked. */
 import { router } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { getLevel, levelCount } from '../data';
 import { useGame } from '../state';
 import { formatTime } from '../state/game';
+import { Bouncy } from '../ui/components/Bouncy';
+import { Floating } from '../ui/components/Floating';
+import { Icon } from '../ui/components/Icon';
 import { Screen } from '../ui/components/Screen';
-import { colors } from '../ui/theme';
+import { buttonPalettes, colors, fonts } from '../ui/theme';
 
 const COLUMNS = 5;
 const GAP = 10;
+
+function Tile({ n, size, state, best }: { n: number; size: number; state: 'solved' | 'current' | 'locked'; best?: number }) {
+  const palette = state === 'solved' ? buttonPalettes.gold : state === 'current' ? buttonPalettes.pink : buttonPalettes.night;
+  const body = (
+    <View style={[styles.lip, { backgroundColor: palette[2], borderRadius: size * 0.28, paddingBottom: 4 }]}>
+      <LinearGradient colors={[palette[0], palette[1]]} style={[styles.tile, { width: size, height: size - 4, borderRadius: size * 0.28 }]}>
+        <View style={[styles.shine, { borderRadius: size * 0.2 }]} />
+        {state === 'locked' ? (
+          <Icon name="lock" size={size * 0.42} style={{ opacity: 0.55 }} />
+        ) : (
+          <>
+            <Text style={[styles.num, { color: palette[3], fontSize: size * 0.34 }]}>{n}</Text>
+            {best !== undefined && <Text style={[styles.best, { color: palette[3] }]}>{formatTime(best)}</Text>}
+          </>
+        )}
+      </LinearGradient>
+    </View>
+  );
+  if (state === 'locked') return <View accessibilityLabel={`Level ${n}, locked`}>{body}</View>;
+  return (
+    <Bouncy onPress={() => router.push(`/play/${n}`)} squash={0.1} pressedOffset={3} accessibilityLabel={`Level ${n}${state === 'solved' ? ', solved' : ', current'}`}>
+      {state === 'current' ? (
+        <Floating bob={3} sway={0} pulse={0.06} duration={900}>
+          {body}
+        </Floating>
+      ) : (
+        body
+      )}
+      {state === 'solved' && <Icon name="star" size={size * 0.3} style={styles.badge} />}
+    </Bouncy>
+  );
+}
 
 export default function Levels() {
   const { width } = useWindowDimensions();
   const progress = useGame((s) => s.progress);
   const total = levelCount();
   const tile = Math.floor((Math.min(width, 560) - 32 - GAP * (COLUMNS - 1)) / COLUMNS);
-  const rowHeight = tile + GAP;
+  const rowHeight = tile + GAP + 4;
   const rows = Math.ceil(total / COLUMNS);
   const currentRow = Math.floor((Math.min(progress.currentLevel, total) - 1) / COLUMNS);
 
   return (
-    <Screen title="Levels" right={<Text style={styles.count}>{progress.currentLevel - 1}/{total}</Text>}>
+    <Screen
+      title="Levels"
+      right={
+        <View style={styles.count}>
+          <Icon name="star" size={20} />
+          <Text style={styles.countText}>
+            {progress.currentLevel - 1}/{total}
+          </Text>
+        </View>
+      }
+    >
       <FlatList
         data={Array.from({ length: rows }, (_, r) => r)}
         keyExtractor={(r) => String(r)}
@@ -32,30 +78,9 @@ export default function Levels() {
             {Array.from({ length: COLUMNS }, (_, c) => {
               const n = r * COLUMNS + c + 1;
               if (n > total) return <View key={c} style={{ width: tile }} />;
-              const solved = n < progress.currentLevel;
-              const current = n === progress.currentLevel;
-              const locked = n > progress.currentLevel;
-              const best = solved ? progress.bestTimes[getLevel(n).id] : undefined;
-              return (
-                <Pressable
-                  key={c}
-                  disabled={locked}
-                  onPress={() => router.push(`/play/${n}`)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Level ${n}${solved ? ', solved' : current ? ', current' : ', locked'}`}
-                  style={({ pressed }) => [
-                    styles.tile,
-                    { width: tile, height: tile },
-                    solved && styles.solved,
-                    current && styles.current,
-                    locked && styles.locked,
-                    pressed && { opacity: 0.7 },
-                  ]}
-                >
-                  <Text style={[styles.num, current && styles.numCurrent, locked && styles.numLocked]}>{n}</Text>
-                  {best !== undefined && <Text style={styles.best}>{formatTime(best)}</Text>}
-                </Pressable>
-              );
+              const state = n < progress.currentLevel ? 'solved' : n === progress.currentLevel ? 'current' : 'locked';
+              const best = state === 'solved' ? progress.bestTimes[getLevel(n).id] : undefined;
+              return <Tile key={c} n={n} size={tile} state={state} best={best} />;
             })}
           </View>
         )}
@@ -65,15 +90,14 @@ export default function Levels() {
 }
 
 const styles = StyleSheet.create({
-  count: { color: colors.muted, fontSize: 15, fontWeight: '700' },
-  list: { paddingHorizontal: 16, paddingBottom: 40, alignSelf: 'center' },
+  count: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  countText: { color: colors.ink, fontSize: 15, fontFamily: fonts.bodyBold },
+  list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, alignSelf: 'center' },
   row: { flexDirection: 'row', gap: GAP },
-  tile: { borderRadius: 12, backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
-  solved: { backgroundColor: '#2A2A4A', borderWidth: 1, borderColor: 'rgba(255,211,107,0.45)' },
-  current: { backgroundColor: colors.gold, shadowColor: colors.gold, shadowOpacity: 0.7, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
-  locked: { opacity: 0.4 },
-  num: { color: colors.ink, fontSize: 18, fontWeight: '700' },
-  numCurrent: { color: '#2A1A00' },
-  numLocked: { color: colors.muted },
-  best: { color: colors.gold, fontSize: 11, marginTop: 2, fontVariant: ['tabular-nums'] },
+  lip: { shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 6, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  tile: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  shine: { position: 'absolute', top: 3, left: 6, right: 6, height: '40%', backgroundColor: 'rgba(255,255,255,0.3)' },
+  num: { fontFamily: fonts.title, textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
+  best: { fontFamily: fonts.bodyBold, fontSize: 10, marginTop: -2, opacity: 0.85 },
+  badge: { position: 'absolute', top: -6, right: -6 },
 });

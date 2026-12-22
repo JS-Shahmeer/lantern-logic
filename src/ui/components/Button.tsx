@@ -1,44 +1,87 @@
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
-import { colors } from '../theme';
+/**
+ * Glossy candy button: gradient body, a darker 3D lip underneath, a shine across the top,
+ * an optional Fluent icon, and a bouncy press that sinks into the lip.
+ */
+import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { IconName } from '../icons';
+import { buttonPalettes, ButtonColor, fonts } from '../theme';
+import { Bouncy } from './Bouncy';
+import { Icon } from './Icon';
 
 interface Props {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  color?: ButtonColor;
+  icon?: IconName;
   /** Smaller second line, e.g. "Streak: 3 days". */
   detail?: string;
-  style?: ViewStyle;
+  size?: 'large' | 'medium' | 'small';
   flex?: boolean;
+  style?: ViewStyle;
+  disabled?: boolean;
 }
 
-export function Button({ label, onPress, variant = 'secondary', detail, style, flex = false }: Props) {
-  const primary = variant === 'primary';
+const LIP = 5;
+
+export function Button({ label, onPress, color = 'night', icon, detail, size = 'medium', flex = false, style, disabled }: Props) {
+  const [top, bottom, edge, ink] = buttonPalettes[color];
+  const h = size === 'large' ? 72 : size === 'medium' ? 56 : 48;
+  const fontSize = size === 'large' ? 24 : size === 'medium' ? 19 : 16;
+  const iconSize = size === 'large' ? 40 : size === 'medium' ? 30 : 24;
   return (
-    <Pressable
+    <Bouncy
       onPress={onPress}
-      accessibilityRole="button"
+      disabled={disabled}
+      pressedOffset={LIP - 1}
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
-      style={({ pressed }) => [styles.base, primary && styles.primary, flex && { flex: 1 }, pressed && { opacity: 0.75 }, style]}
+      style={[flex && { flex: 1 }, { opacity: disabled ? 0.5 : 1 }, style]}
     >
-      <Text style={[styles.label, primary && styles.primaryLabel]}>{label}</Text>
-      {detail ? <Text style={[styles.detail, primary && styles.primaryDetail]}>{detail}</Text> : null}
-    </Pressable>
+      <View style={[styles.lip, { backgroundColor: edge, borderRadius: h / 2.6, paddingBottom: LIP }]}>
+        <LinearGradient colors={[top, bottom]} style={[styles.body, { minHeight: h, borderRadius: h / 2.6 }]}>
+          <View style={[styles.shine, { borderRadius: h / 3 }]} />
+          <View style={styles.row}>
+            {icon && <Icon name={icon} size={iconSize} />}
+            <View style={{ alignItems: icon ? 'flex-start' : 'center', flexShrink: 1 }}>
+              <Text style={[styles.label, { color: ink, fontSize }]} numberOfLines={1}>
+                {label}
+              </Text>
+              {detail ? (
+                <Text style={[styles.detail, { color: ink }]} numberOfLines={1}>
+                  {detail}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        </LinearGradient>
+      </View>
+    </Bouncy>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: 48,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 14,
-    backgroundColor: colors.panel,
-    alignItems: 'center',
-    justifyContent: 'center',
+  lip: {
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
-  primary: { backgroundColor: colors.gold, shadowColor: colors.gold, shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
-  label: { color: colors.ink, fontSize: 17, fontWeight: '700' },
-  primaryLabel: { color: '#2A1A00' },
-  detail: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  primaryDetail: { color: '#5A3D00' },
+  body: { justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 8, overflow: 'hidden' },
+  shine: {
+    position: 'absolute',
+    top: 3,
+    left: 10,
+    right: 10,
+    height: '42%',
+    backgroundColor: 'rgba(255,255,255,0.32)',
+  },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  label: {
+    fontFamily: fonts.title,
+    textShadowColor: 'rgba(0,0,0,0.25)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+  },
+  detail: { fontFamily: fonts.body, fontSize: 13, opacity: 0.85, marginTop: -1 },
 });

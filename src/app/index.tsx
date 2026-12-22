@@ -1,33 +1,43 @@
-/** Home: continue the current level, play today's Daily Lantern, browse levels, see the city. */
-import { BlurMask, Canvas, Circle, Group } from '@shopify/react-native-skia';
+/** Home: floating lanterns, the title, and big glossy buttons for every part of the game. */
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { dayNumber, levelCount } from '../data';
 import { useGame } from '../state';
-import { Lantern } from '../ui/board/layers';
 import { Button } from '../ui/components/Button';
+import { Floating } from '../ui/components/Floating';
+import { Icon } from '../ui/components/Icon';
 import { Screen } from '../ui/components/Screen';
-import { colors } from '../ui/theme';
+import { colors, fonts } from '../ui/theme';
 
 function Hero() {
-  const w = 300;
-  const h = 170;
-  const lamps = [
-    { x: 70, y: 100, s: 70 },
-    { x: 150, y: 70, s: 100 },
-    { x: 232, y: 108, s: 62 },
-  ];
   return (
-    <Canvas style={{ width: w, height: h, alignSelf: 'center' }} accessibilityLabel="Three glowing lanterns">
-      <Group>
-        <Circle cx={150} cy={80} r={90} color={colors.gold} opacity={0.12}>
-          <BlurMask blur={40} style="normal" />
-        </Circle>
-        {lamps.map((l, i) => (
-          <Lantern key={i} x={l.x} y={l.y} s={l.s} />
-        ))}
-      </Group>
-    </Canvas>
+    <View style={styles.hero} accessibilityLabel="Three glowing paper lanterns">
+      <View style={styles.glow} />
+      <Floating bob={10} sway={5} duration={2800} style={[styles.lamp, { left: '10%', top: 46 }]}>
+        <Icon name="lantern" size={74} />
+      </Floating>
+      <Floating bob={14} sway={4} duration={3200} delay={300} style={[styles.lamp, { left: '50%', marginLeft: -55, top: 0 }]}>
+        <Icon name="lantern" size={110} />
+      </Floating>
+      <Floating bob={9} sway={6} duration={2500} delay={700} style={[styles.lamp, { right: '10%', top: 56 }]}>
+        <Icon name="lantern" size={66} />
+      </Floating>
+      <Floating bob={6} sway={12} pulse={0.15} duration={1800} delay={200} style={[styles.lamp, { left: '30%', top: 128 }]}>
+        <Icon name="sparkles" size={30} />
+      </Floating>
+      <Floating bob={6} sway={12} pulse={0.15} duration={2100} delay={900} style={[styles.lamp, { right: '27%', top: 14 }]}>
+        <Icon name="sparkles" size={26} />
+      </Floating>
+    </View>
+  );
+}
+
+function Chip({ icon, text }: { icon: 'fire' | 'star'; text: string }) {
+  return (
+    <View style={styles.chip}>
+      <Icon name={icon} size={20} />
+      <Text style={styles.chipText}>{text}</Text>
+    </View>
   );
 }
 
@@ -38,35 +48,38 @@ export default function Home() {
   const current = Math.min(progress.currentLevel, total);
 
   return (
-    <Screen back={false}>
+    <Screen back={false} moon>
       <ScrollView contentContainerStyle={styles.page}>
         <Hero />
         <Text style={styles.logo}>Lantern Logic</Text>
-        <Text style={styles.tagline}>Light the dark, one lantern at a time.</Text>
+        <Text style={styles.tagline}>Light the dark, one lantern at a time</Text>
+
+        <View style={styles.chips}>
+          <Chip icon="star" text={`${progress.currentLevel - 1} solved`} />
+          <Chip icon="fire" text={`${progress.dailyStreak} day streak`} />
+        </View>
 
         <View style={styles.actions}>
           <Button
-            variant="primary"
-            label={progress.currentLevel > 1 ? `Continue: Level ${current}` : 'Play'}
-            detail={`${progress.currentLevel - 1} of ${total} solved`}
+            size="large"
+            color="gold"
+            icon="play"
+            label={progress.currentLevel > 1 ? `Level ${current}` : 'Play'}
+            detail={progress.currentLevel > 1 ? 'Continue' : 'Start your first puzzle'}
             onPress={() => router.push(`/play/${current}`)}
           />
           <Button
+            color="pink"
+            icon="daily"
             label="Daily Lantern"
-            detail={
-              playedToday
-                ? `Done today. Streak: ${progress.dailyStreak} day${progress.dailyStreak === 1 ? '' : 's'}`
-                : progress.dailyStreak
-                  ? `Keep your ${progress.dailyStreak}-day streak going`
-                  : 'A new puzzle every day'
-            }
+            detail={playedToday ? 'Done today. Come back tomorrow!' : 'A new puzzle every day'}
             onPress={() => router.push('/daily')}
           />
           <View style={styles.row}>
-            <Button flex label="Levels" onPress={() => router.push('/levels')} />
-            <Button flex label="Night city" onPress={() => router.push('/city')} />
+            <Button flex color="cyan" icon="star" label="Levels" onPress={() => router.push('/levels')} />
+            <Button flex color="violet" icon="city" label="City" onPress={() => router.push('/city')} />
           </View>
-          <Button label="Settings" onPress={() => router.push('/settings')} />
+          <Button size="small" icon="settings" label="Settings" onPress={() => router.push('/settings')} />
         </View>
       </ScrollView>
     </Screen>
@@ -74,16 +87,46 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 20, paddingTop: 12, gap: 8, paddingBottom: 40 },
+  page: { padding: 20, paddingTop: 0, gap: 6, paddingBottom: 40 },
+  hero: { height: 180, marginTop: 6 },
+  glow: {
+    position: 'absolute',
+    left: '50%',
+    top: 40,
+    width: 220,
+    height: 120,
+    marginLeft: -110,
+    borderRadius: 110,
+    backgroundColor: colors.orange,
+    opacity: 0.18,
+    shadowColor: colors.orange,
+    shadowOpacity: 1,
+    shadowRadius: 50,
+  },
+  lamp: { position: 'absolute' },
   logo: {
     color: colors.goldLight,
-    fontSize: 42,
-    fontWeight: '800',
+    fontSize: 48,
+    fontFamily: fonts.title,
     textAlign: 'center',
-    textShadowColor: 'rgba(255,211,107,0.7)',
-    textShadowRadius: 20,
+    textShadowColor: colors.orange,
+    textShadowOffset: { width: 0, height: 3 },
+    textShadowRadius: 1,
   },
-  tagline: { color: colors.muted, fontSize: 16, textAlign: 'center', marginBottom: 20 },
-  actions: { gap: 12 },
+  tagline: { color: colors.muted, fontSize: 15, fontFamily: fonts.body, textAlign: 'center' },
+  chips: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginVertical: 16 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+  chipText: { color: colors.ink, fontFamily: fonts.bodyBold, fontSize: 14 },
+  actions: { gap: 14 },
   row: { flexDirection: 'row', gap: 12 },
 });

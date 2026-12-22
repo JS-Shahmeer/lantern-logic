@@ -20,7 +20,7 @@ import { Gardens } from '../board/layers';
 import { colors } from '../theme';
 
 export const GLOW_UP_MS = 1400;
-const FIREFLIES = 22;
+const FIREFLIES = 28;
 
 interface Props {
   level: Level;

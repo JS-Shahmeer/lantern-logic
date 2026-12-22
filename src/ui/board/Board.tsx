@@ -14,7 +14,7 @@ import { GlowUp } from '../effects/GlowUp';
 import { ShortCircuit, useShake } from '../effects/ShortCircuit';
 import { colors } from '../theme';
 import { boardGeometry } from './geometry';
-import { Gardens, LightLayer, Marks } from './layers';
+import { Gardens, LightLayer, Marks, useLanternImage } from './layers';
 
 interface Props {
   game: GameState;
@@ -33,6 +33,7 @@ export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive,
   const { level, board, event, eventId, status } = game;
   const g = useMemo(() => boardGeometry(level.size, px), [level.size, px]);
   const light = useMemo(() => computeLight(level, board), [level, board]);
+  const lanternImage = useLanternImage();
 
   const placedIndex = event.type === 'placed' || (event.type === 'hint' && event.kind === 'place') ? event.index : -1;
   const shortIndex = event.type === 'short-circuit' ? event.index : -1;
@@ -84,14 +85,14 @@ export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive,
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Canvas style={{ width: px, height: px }}>
           <Group transform={transform}>
-            <RoundedRect x={0} y={0} width={px} height={px} r={16} color={colors.nightDeep} />
-            <Group clip={{ rect: { x: 0, y: 0, width: px, height: px }, rx: 16, ry: 16 }}>
+            <RoundedRect x={0} y={0} width={px} height={px} r={22} color={colors.nightDeep} />
+            <Group clip={{ rect: { x: 0, y: 0, width: px, height: px }, rx: 22, ry: 22 }}>
               <Gardens level={level} g={g} />
               {status !== 'won' && <LightLayer light={light} board={board} g={g} sweeping={placedIndex} />}
               {placedIndex >= 0 && status !== 'won' && <BeamSweep key={eventId} g={g} index={placedIndex} trigger={eventId} reduceEffects={reduceEffects} />}
               {status === 'won' && event.type === 'won' && <GlowUp level={level} g={g} from={event.index} reduceEffects={reduceEffects} />}
-              <Marks board={board} g={g} />
-              {shortIndex >= 0 && <ShortCircuit key={eventId} g={g} index={shortIndex} trigger={eventId} />}
+              <Marks board={board} g={g} image={lanternImage} popIndex={status === 'won' ? -1 : placedIndex} popTrigger={eventId} />
+              {shortIndex >= 0 && <ShortCircuit key={eventId} g={g} index={shortIndex} trigger={eventId} image={lanternImage} />}
             </Group>
           </Group>
         </Canvas>
@@ -102,9 +103,11 @@ export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive,
 
 const styles = StyleSheet.create({
   frame: {
-    borderRadius: 16,
-    shadowColor: '#3B4FBF',
-    shadowOpacity: 0.35,
+    borderRadius: 22,
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.16)',
+    shadowColor: '#9B7BFF',
+    shadowOpacity: 0.55,
     shadowRadius: 30,
     shadowOffset: { width: 0, height: 12 },
     elevation: 12,

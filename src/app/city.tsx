@@ -1,27 +1,36 @@
 /** Night city: the meta progress screen. One window per solved puzzle, plus player stats. */
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useGame } from '../state';
+import { Card } from '../ui/components/Card';
+import { Floating } from '../ui/components/Floating';
+import { Icon } from '../ui/components/Icon';
 import { NightCity } from '../ui/components/NightCity';
 import { Screen } from '../ui/components/Screen';
-import { colors } from '../ui/theme';
+import { IconName } from '../ui/icons';
+import { colors, fonts } from '../ui/theme';
 
 export default function City() {
   const progress = useGame((s) => s.progress);
-  const stats = [
-    { label: 'Puzzles solved', value: String(progress.solvedCount) },
-    { label: 'Current level', value: String(progress.currentLevel) },
-    { label: 'Daily streak', value: `${progress.dailyStreak} day${progress.dailyStreak === 1 ? '' : 's'}` },
+  const stats: { icon: IconName; label: string; value: string }[] = [
+    { icon: 'trophy', label: 'Solved', value: String(progress.solvedCount) },
+    { icon: 'star', label: 'Level', value: String(progress.currentLevel) },
+    { icon: 'fire', label: 'Day streak', value: String(progress.dailyStreak) },
   ];
   return (
-    <Screen title="Night city">
+    <Screen title="Night city" moon>
       <ScrollView contentContainerStyle={styles.page}>
-        <NightCity solved={progress.solvedCount} />
+        <Card>
+          <NightCity solved={progress.solvedCount} />
+        </Card>
         <View style={styles.stats}>
-          {stats.map((s) => (
-            <View key={s.label} style={styles.stat}>
+          {stats.map((s, k) => (
+            <Card key={s.label} style={styles.stat}>
+              <Floating bob={4} sway={6} duration={1600 + k * 300}>
+                <Icon name={s.icon} size={40} />
+              </Floating>
               <Text style={styles.value}>{s.value}</Text>
               <Text style={styles.label}>{s.label}</Text>
-            </View>
+            </Card>
           ))}
         </View>
       </ScrollView>
@@ -30,9 +39,9 @@ export default function City() {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 16, gap: 24, paddingBottom: 40 },
+  page: { padding: 16, gap: 16, paddingBottom: 40 },
   stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, backgroundColor: colors.panel, borderRadius: 14, padding: 14, alignItems: 'center' },
-  value: { color: colors.goldLight, fontSize: 24, fontWeight: '800' },
-  label: { color: colors.muted, fontSize: 13, marginTop: 2, textAlign: 'center' },
+  stat: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 14, paddingHorizontal: 6 },
+  value: { color: colors.goldLight, fontSize: 28, fontFamily: fonts.title },
+  label: { color: colors.muted, fontSize: 13, fontFamily: fonts.body, textAlign: 'center' },
 });
