@@ -11,13 +11,14 @@ import { IconName } from '../ui/icons';
 import { colors, fonts } from '../ui/theme';
 
 const ROWS: { key: keyof Settings; icon: IconName; label: string; detail: string }[] = [
-  { key: 'sound', icon: 'lantern', label: 'Sound', detail: 'Chimes, fizzles and the glow-up' },
-  { key: 'haptics', icon: 'sparkles', label: 'Haptics', detail: 'Vibration on taps, mistakes and wins' },
-  { key: 'reduceEffects', icon: 'moon', label: 'Reduce effects', detail: 'Calmer: no sweeps, shakes, ripples or floating' },
+  { key: 'sound', icon: 'sound', label: 'Sound', detail: 'Chimes, fizzles and the glow-up' },
+  { key: 'haptics', icon: 'haptics', label: 'Haptics', detail: 'Vibration on taps, mistakes and wins' },
+  { key: 'reduceEffects', icon: 'calm', label: 'Reduce effects', detail: 'Calmer: no sweeps, shakes, ripples or floating' },
 ];
 
 const CREDITS = [
-  { name: 'Fluent Emoji by Microsoft', license: 'MIT licence', url: 'https://github.com/microsoft/fluentui-emoji' },
+  { name: 'Ionicons', license: 'MIT licence', url: 'https://ionic.io/ionicons' },
+  { name: 'Material Design Icons', license: 'Apache 2.0 licence', url: 'https://pictogrammers.com/library/mdi/' },
   { name: 'Fredoka font', license: 'SIL Open Font Licence', url: 'https://fonts.google.com/specimen/Fredoka' },
   { name: 'M PLUS Rounded 1c font', license: 'SIL Open Font Licence', url: 'https://fonts.google.com/specimen/M+PLUS+Rounded+1c' },
 ];
@@ -38,7 +39,7 @@ export default function SettingsScreen() {
         <Card style={{ paddingVertical: 4 }}>
           {ROWS.map((r, k) => (
             <View key={r.key} style={[styles.row, k > 0 && styles.divider]}>
-              <Icon name={r.icon} size={34} />
+              <Icon name={r.icon} variant="badge" size={38} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>{r.label}</Text>
                 <Text style={styles.detail}>{r.detail}</Text>
@@ -54,7 +55,7 @@ export default function SettingsScreen() {
           ))}
         </Card>
 
-        <Button size="small" color="pink" icon="undo" label="Reset progress" onPress={confirmReset} />
+        <Button size="small" color="pink" icon="restart" label="Reset progress" onPress={confirmReset} />
 
         <Card style={{ gap: 10 }}>
           <Text style={styles.label}>Credits</Text>
@@ -63,7 +64,7 @@ export default function SettingsScreen() {
               {c.name} <Text style={styles.license}>({c.license})</Text>
             </Text>
           ))}
-          <Text style={styles.detail}>Sound effects are original, made for this game.</Text>
+          <Text style={styles.detail}>The lantern artwork and sound effects are original, made for this game.</Text>
         </Card>
 
         <Text style={styles.version}>Version {Constants.expoConfig?.version ?? '1.0.0'}</Text>

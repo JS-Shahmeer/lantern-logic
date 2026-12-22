@@ -6,6 +6,7 @@ import { useGame } from '../state';
 import { Button } from '../ui/components/Button';
 import { Floating } from '../ui/components/Floating';
 import { Icon } from '../ui/components/Icon';
+import { LanternArt } from '../ui/components/LanternArt';
 import { Screen } from '../ui/components/Screen';
 import { colors, fonts } from '../ui/theme';
 
@@ -13,20 +14,20 @@ function Hero() {
   return (
     <View style={styles.hero} accessibilityLabel="Three glowing paper lanterns">
       <View style={styles.glow} />
-      <Floating bob={10} sway={5} duration={2800} style={[styles.lamp, { left: '10%', top: 46 }]}>
-        <Icon name="lantern" size={74} />
+      <Floating bob={10} sway={5} duration={2800} style={[styles.lamp, { left: '4%', top: 22 }]}>
+        <LanternArt size={56} />
       </Floating>
-      <Floating bob={14} sway={4} duration={3200} delay={300} style={[styles.lamp, { left: '50%', marginLeft: -55, top: 0 }]}>
-        <Icon name="lantern" size={110} />
+      <Floating bob={14} sway={4} duration={3200} delay={300} style={[styles.lamp, { left: '50%', marginLeft: -66, top: -26 }]}>
+        <LanternArt size={82} />
       </Floating>
-      <Floating bob={9} sway={6} duration={2500} delay={700} style={[styles.lamp, { right: '10%', top: 56 }]}>
-        <Icon name="lantern" size={66} />
+      <Floating bob={9} sway={6} duration={2500} delay={700} style={[styles.lamp, { right: '4%', top: 34 }]}>
+        <LanternArt size={50} />
       </Floating>
       <Floating bob={6} sway={12} pulse={0.15} duration={1800} delay={200} style={[styles.lamp, { left: '30%', top: 128 }]}>
-        <Icon name="sparkles" size={30} />
+        <Icon name="sparkles" size={28} />
       </Floating>
       <Floating bob={6} sway={12} pulse={0.15} duration={2100} delay={900} style={[styles.lamp, { right: '27%', top: 14 }]}>
-        <Icon name="sparkles" size={26} />
+        <Icon name="sparkles" size={22} />
       </Floating>
     </View>
   );
@@ -35,7 +36,7 @@ function Hero() {
 function Chip({ icon, text }: { icon: 'fire' | 'star'; text: string }) {
   return (
     <View style={styles.chip}>
-      <Icon name={icon} size={20} />
+      <Icon name={icon} size={18} />
       <Text style={styles.chipText}>{text}</Text>
     </View>
   );

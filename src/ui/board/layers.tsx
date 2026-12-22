@@ -1,33 +1,28 @@
 /**
  * Module 7: board layers drawn with Skia, in a glossy cartoon style.
  * Rounded candy tiles, garden outlines, warm light on ruled-out cells, beams, crosses and lanterns.
- * The lantern is the Fluent Emoji 3D "red paper lantern" (MIT, see src/ui/icons.ts).
+ * The lantern is the game's own vector artwork (src/ui/lanternSvg.ts).
  */
 import {
   BlurMask,
   Circle,
-  ColorMatrix,
   Group,
-  Image,
+  ImageSVG,
   LinearGradient,
   Path,
   Rect,
   RoundedRect,
   Skia,
-  SkImage,
-  useImage,
   vec,
 } from '@shopify/react-native-skia';
 import { memo, useEffect, useMemo } from 'react';
 import { useDerivedValue, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Light } from '../../core/lighting';
 import { Board, CROSS, LANTERN, Level } from '../../core/types';
-import { icons } from '../icons';
+import { getLanternSvg } from '../components/LanternArt';
+import { LANTERN_VIEWBOX } from '../lanternSvg';
 import { colors, darkGarden, darkGardenTop, litGarden, litGardenTop } from '../theme';
 import { BoardGeometry } from './geometry';
-
-/** The lantern artwork as a Skia image (null for the first frame while it decodes). */
-export const useLanternImage = () => useImage(icons.lantern);
 
 /** Garden outlines: a thick line wherever two neighbouring cells belong to different gardens. */
 export function useOutlinePath(level: Level, g: BoardGeometry) {
@@ -141,14 +136,13 @@ export function Beams({ g, index }: { g: BoardGeometry; index: number }) {
 interface MarksProps {
   board: Board;
   g: BoardGeometry;
-  image: SkImage | null;
   /** A lantern that was just placed: it pops in with a bounce. */
   popIndex: number;
   popTrigger: number;
 }
 
 /** Crosses and lanterns. */
-export const Marks = memo(function Marks({ board, g, image, popIndex, popTrigger }: MarksProps) {
+export const Marks = memo(function Marks({ board, g, popIndex, popTrigger }: MarksProps) {
   const crosses = useMemo(() => {
     const p = Skia.PathBuilder.Make();
     const d = g.cell * 0.13;
@@ -166,9 +160,9 @@ export const Marks = memo(function Marks({ board, g, image, popIndex, popTrigger
         if (m !== LANTERN) return null;
         const c = g.center(i);
         return i === popIndex ? (
-          <PopLantern key={`${i}-${popTrigger}`} x={c.x} y={c.y} s={g.cell} image={image} />
+          <PopLantern key={`${i}-${popTrigger}`} x={c.x} y={c.y} s={g.cell} />
         ) : (
-          <Lantern key={i} x={c.x} y={c.y} s={g.cell} image={image} />
+          <Lantern key={i} x={c.x} y={c.y} s={g.cell} />
         );
       })}
     </Group>
@@ -180,16 +174,15 @@ interface LanternProps {
   y: number;
   /** Cell size; the lantern scales to fit it. */
   s: number;
-  image: SkImage | null;
   /** Burnt-out lantern of a short circuit: greyed, no halo. */
   dim?: boolean;
 }
 
-const GREY = [0.33, 0.33, 0.33, 0, 0, 0.33, 0.33, 0.33, 0, 0, 0.33, 0.33, 0.33, 0, 0, 0, 0, 0, 1, 0];
-
 /** The paper lantern with a warm halo. */
-export function Lantern({ x, y, s, image, dim = false }: LanternProps) {
-  const size = s * 0.82;
+export function Lantern({ x, y, s, dim = false }: LanternProps) {
+  const svg = getLanternSvg(dim);
+  const h = s * 0.86;
+  const w = (h * LANTERN_VIEWBOX.width) / LANTERN_VIEWBOX.height;
   return (
     <Group>
       {!dim && (
@@ -197,10 +190,8 @@ export function Lantern({ x, y, s, image, dim = false }: LanternProps) {
           <BlurMask blur={s * 0.24} style="normal" />
         </Circle>
       )}
-      {image ? (
-        <Image image={image} x={x - size / 2} y={y - size / 2} width={size} height={size} fit="contain">
-          {dim && <ColorMatrix matrix={GREY} />}
-        </Image>
+      {svg ? (
+        <ImageSVG svg={svg} x={x - w / 2} y={y - h / 2} width={w} height={h} />
       ) : (
         <RoundedRect x={x - s * 0.2} y={y - s * 0.28} width={s * 0.4} height={s * 0.56} r={s * 0.16} color={dim ? '#6B6F86' : '#FF5A3C'} />
       )}

@@ -26,7 +26,7 @@ export default function City() {
           {stats.map((s, k) => (
             <Card key={s.label} style={styles.stat}>
               <Floating bob={4} sway={6} duration={1600 + k * 300}>
-                <Icon name={s.icon} size={40} />
+                <Icon name={s.icon} variant="badge" size={46} />
               </Floating>
               <Text style={styles.value}>{s.value}</Text>
               <Text style={styles.label}>{s.label}</Text>

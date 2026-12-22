@@ -14,6 +14,7 @@ import { Button } from '../ui/components/Button';
 import { Card } from '../ui/components/Card';
 import { Floating } from '../ui/components/Floating';
 import { Icon } from '../ui/components/Icon';
+import { LanternArt } from '../ui/components/LanternArt';
 import { Screen } from '../ui/components/Screen';
 import { GLOW_UP_MS } from '../ui/effects/GlowUp';
 import { colors, fonts } from '../ui/theme';
@@ -43,7 +44,12 @@ function Timer() {
     const id = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(id);
   }, [game.status, game.startedAt]);
-  return <Text style={styles.pillText}>⏱ {formatTime(elapsedMs(game, Date.now()))}</Text>;
+  return (
+    <View style={styles.pillRow}>
+      <Icon name="timer" size={15} color="#FFFFFF" />
+      <Text style={styles.pillText}>{formatTime(elapsedMs(game, Date.now()))}</Text>
+    </View>
+  );
 }
 
 /** Heart icons; the last one lost pops and shrinks away. */
@@ -61,7 +67,7 @@ function Hearts({ n }: { n: number }) {
       {Array.from({ length: MAX_HEARTS }, (_, k) => {
         const full = k < left;
         const justLost = k === left;
-        const icon = <Icon name={full ? 'heart' : 'heartEmpty'} size={26} style={!full && { opacity: 0.35 }} />;
+        const icon = <Icon name={full ? 'heart' : 'heartEmpty'} size={24} style={!full && { opacity: 0.45 }} />;
         return justLost ? (
           <Animated.View key={k} style={popStyle}>
             {icon}
@@ -155,13 +161,13 @@ export function GameScreen({ mode, levelNumber = 1 }: Props) {
               <Animated.View entering={settings.reduceEffects ? undefined : ZoomIn.springify().damping(12)} style={styles.popCard}>
                 <View style={styles.trophyRow}>
                   <Floating bob={5} sway={14} duration={900}>
-                    <Icon name="confetti" size={44} />
+                    <Icon name="confetti" variant="badge" size={46} />
                   </Floating>
                   <Floating bob={10} sway={4} duration={1200}>
-                    <Icon name="trophy" size={78} />
+                    <Icon name="trophy" variant="badge" size={76} />
                   </Floating>
                   <Floating bob={5} sway={14} duration={1000} delay={200}>
-                    <Icon name="sparkles" size={44} />
+                    <Icon name="sparkles" variant="badge" size={46} />
                   </Floating>
                 </View>
                 <Text style={styles.veilTitle}>Board lit!</Text>
@@ -171,14 +177,14 @@ export function GameScreen({ mode, levelNumber = 1 }: Props) {
                 </Text>
                 {mode === 'daily' ? (
                   <View style={styles.streak}>
-                    <Icon name="fire" size={24} />
+                    <Icon name="fire" size={22} />
                     <Text style={styles.streakText}>
                       {progress.dailyStreak} day streak
                     </Text>
                   </View>
                 ) : (
                   <View style={styles.streak}>
-                    <Icon name="city" size={24} />
+                    <Icon name="city" size={22} />
                     <Text style={styles.streakText}>A new window glows in the city</Text>
                   </View>
                 )}
@@ -191,12 +197,12 @@ export function GameScreen({ mode, levelNumber = 1 }: Props) {
             <View style={styles.veil}>
               <Animated.View entering={settings.reduceEffects ? undefined : ZoomIn.springify().damping(12)} style={styles.popCard}>
                 <Floating bob={6} sway={8} duration={1400}>
-                  <Icon name="heartEmpty" size={70} />
+                  <Icon name="heartEmpty" variant="badge" size={70} />
                 </Floating>
                 <Text style={styles.veilTitle}>Out of hearts</Text>
                 <Text style={styles.veilText}>In the release build, a short rewarded ad refills your hearts.</Text>
                 <Button color="pink" icon="heart" label="Refill hearts" onPress={a.refillHearts} />
-                <Button size="small" icon="undo" label="Restart level" onPress={a.restart} />
+                <Button size="small" icon="restart" label="Restart level" onPress={a.restart} />
               </Animated.View>
             </View>
           )}
@@ -205,20 +211,25 @@ export function GameScreen({ mode, levelNumber = 1 }: Props) {
         <View style={styles.row}>
           <Button flex size="small" color="cyan" icon="undo" label="Undo" onPress={a.undo} />
           <Button flex size="small" color="gold" icon="hint" label="Hint" onPress={a.hint} />
-          <Button flex size="small" color="violet" icon="sparkles" label="Reset" onPress={a.restart} />
+          <Button flex size="small" color="violet" icon="restart" label="Reset" onPress={a.restart} />
         </View>
 
         <Button size="small" label={showHelp ? 'Hide how to play' : 'How to play'} onPress={() => setShowHelp((v) => !v)} />
         {showHelp && (
           <Card style={{ gap: 8 }}>
-            {[
-              ['lantern', 'One lantern in every row, every column and every coloured garden.'],
-              ['sparkles', "Lanterns can't touch, not even diagonally."],
-              ['check', 'Tap once for ×, twice for a lantern, three times to clear. Slide to mark lots of × at once.'],
-              ['heart', 'Lit cells are ruled out. Play in the shadows: a lantern on a lit cell short-circuits and costs a heart.'],
-            ].map(([icon, text]) => (
+            <View style={styles.ruleRow}>
+              <LanternArt size={22} glow={false} style={{ marginHorizontal: 4 }} />
+              <Text style={styles.rule}>One lantern in every row, every column and every coloured garden.</Text>
+            </View>
+            {(
+              [
+                ['sparkles', "Lanterns can't touch, not even diagonally."],
+                ['touch', 'Tap once for ×, twice for a lantern, three times to clear. Slide to mark lots of × at once.'],
+                ['heart', 'Lit cells are ruled out. Play in the shadows: a lantern on a lit cell short-circuits and costs a heart.'],
+              ] as const
+            ).map(([icon, text]) => (
               <View key={icon} style={styles.ruleRow}>
-                <Icon name={icon as 'lantern'} size={28} />
+                <Icon name={icon} variant="badge" size={30} />
                 <Text style={styles.rule}>{text}</Text>
               </View>
             ))}
@@ -240,6 +251,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',
   },
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pillText: { color: colors.ink, fontFamily: fonts.bodyBold, fontSize: 14, fontVariant: ['tabular-nums'] },
   hearts: { flexDirection: 'row', gap: 2 },
   message: { flex: 1, color: colors.goldLight, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 13 },

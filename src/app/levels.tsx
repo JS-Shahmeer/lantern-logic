@@ -21,7 +21,7 @@ function Tile({ n, size, state, best }: { n: number; size: number; state: 'solve
       <LinearGradient colors={[palette[0], palette[1]]} style={[styles.tile, { width: size, height: size - 4, borderRadius: size * 0.28 }]}>
         <View style={[styles.shine, { borderRadius: size * 0.2 }]} />
         {state === 'locked' ? (
-          <Icon name="lock" size={size * 0.42} style={{ opacity: 0.55 }} />
+          <Icon name="lock" size={size * 0.36} style={{ opacity: 0.7 }} />
         ) : (
           <>
             <Text style={[styles.num, { color: palette[3], fontSize: size * 0.34 }]}>{n}</Text>
@@ -41,7 +41,7 @@ function Tile({ n, size, state, best }: { n: number; size: number; state: 'solve
       ) : (
         body
       )}
-      {state === 'solved' && <Icon name="star" size={size * 0.3} style={styles.badge} />}
+      {state === 'solved' && <Icon name="star" variant="badge" size={size * 0.32} style={styles.badge} />}
     </Bouncy>
   );
 }
@@ -60,7 +60,7 @@ export default function Levels() {
       title="Levels"
       right={
         <View style={styles.count}>
-          <Icon name="star" size={20} />
+          <Icon name="star" size={18} />
           <Text style={styles.countText}>
             {progress.currentLevel - 1}/{total}
           </Text>

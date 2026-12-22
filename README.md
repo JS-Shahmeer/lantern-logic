@@ -13,6 +13,7 @@ npm test           # unit tests for the core modules and level packs
 npm run typecheck  # app + Node code
 npm run generate   # rebuild src/data/levels.json and daily.json
 python3 tools/sounds/make_sounds.py  # rebuild the sound effects
+npx tsx tools/icons/make_app_icons.ts # rebuild the app icon and splash (needs rsvg-convert)
 ```
 
 Generator options: `npm run generate -- --count 1000 --daily 365 --seed 2026`. The same seed always produces the same levels.
@@ -65,6 +66,7 @@ See the design doc for the full plan.
 
 ## Credits
 
-- Icons and the lantern: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT licence (`assets/icons/LICENSE-fluent-emoji.txt`). The app icon and splash are built from the Fluent "red paper lantern".
+- Icons: [Ionicons](https://ionic.io/ionicons) (MIT) and [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0), via `@expo/vector-icons`.
+- Lantern artwork: original vector drawing in `src/ui/lanternSvg.ts`. The app icon and splash are generated from it by `tools/icons/make_app_icons.ts`.
 - Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), SIL Open Font Licence.
 - Sound effects: original, synthesized by `tools/sounds/make_sounds.py`.

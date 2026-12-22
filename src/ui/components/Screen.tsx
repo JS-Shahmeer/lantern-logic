@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme';
 import { Bouncy } from './Bouncy';
+import { Icon } from './Icon';
 import { Sky } from './Sky';
 
 interface Props {
@@ -31,7 +32,7 @@ export function Screen({ title, right, back = true, moon = false, children }: Pr
                 squash={0.12}
                 style={styles.back}
               >
-                <Text style={styles.backText}>‹</Text>
+                <Icon name="back" size={26} color="#FFFFFF" />
               </Bouncy>
             ) : (
               <View style={styles.spacer} />
@@ -62,7 +63,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backText: { color: colors.ink, fontSize: 32, lineHeight: 36, marginTop: -3, fontFamily: fonts.title },
   spacer: { width: 44 },
   title: {
     flex: 1,

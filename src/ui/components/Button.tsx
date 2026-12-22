@@ -41,7 +41,7 @@ export function Button({ label, onPress, color = 'night', icon, detail, size = '
         <LinearGradient colors={[top, bottom]} style={[styles.body, { minHeight: h, borderRadius: h / 2.6 }]}>
           <View style={[styles.shine, { borderRadius: h / 3 }]} />
           <View style={styles.row}>
-            {icon && <Icon name={icon} size={iconSize} />}
+            {icon && <Icon name={icon} size={iconSize * 0.8} color={ink} />}
             <View style={{ alignItems: icon ? 'flex-start' : 'center', flexShrink: 1 }}>
               <Text style={[styles.label, { color: ink, fontSize }]} numberOfLines={1}>
                 {label}

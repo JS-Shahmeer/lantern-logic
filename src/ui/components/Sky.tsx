@@ -67,7 +67,7 @@ export function Sky({ moon = true }: { moon?: boolean }) {
       </Canvas>
       {moon && (
         <Animated.View style={[styles.moon, moonStyle]}>
-          <Icon name="moon" size={58} />
+          <Icon name="moon" size={52} />
         </Animated.View>
       )}
     </View>
