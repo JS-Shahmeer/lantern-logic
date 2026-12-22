@@ -4,6 +4,7 @@
  */
 import { create } from 'zustand';
 import { dayNumber, getDailyLevel, getLevel } from '../data';
+import { getTutorial } from '../tutorial';
 import * as game from './game';
 import { GameState } from './game';
 import { emptyProgress, KeyValueStore, loadProgress, Progress, recordWin, saveProgress } from './progress';
@@ -17,6 +18,10 @@ export interface GameStore {
   openLevel: (n: number) => void;
   /** Opens today's Daily Lantern, keeping today's game in progress if there is one. */
   openDaily: () => void;
+  /** Starts tutorial n (1 or 2) from the beginning. */
+  openTutorial: (n: number) => void;
+  /** Marks both tutorials as done (the Skip button). */
+  skipTutorials: () => void;
   restart: () => void;
   tap: (i: number) => void;
   beginDrag: (i: number) => void;
@@ -67,6 +72,15 @@ export function createGameStore(storage: KeyValueStore, now: () => number = Date
         const g = get().game;
         if (g.mode === 'daily' && g.levelNumber === day && g.status !== 'won') return;
         set({ game: game.newGame(getDailyLevel(today), 'daily', day, now()) });
+      },
+      openTutorial: (n) => {
+        const t = getTutorial(n);
+        set({ game: game.newGame(t.level, 'tutorial', t.number, now()) });
+      },
+      skipTutorials: () => {
+        const progress = { ...get().progress, tutorialsDone: Math.max(get().progress.tutorialsDone, 2) };
+        saveProgress(storage, progress);
+        set({ progress });
       },
       restart: () => {
         const { mode, levelNumber, level } = get().game;

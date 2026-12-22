@@ -14,6 +14,8 @@ export interface Progress {
   dailyStreak: number;
   /** Day number of the last Daily Lantern solved. */
   lastDailyDay: number | null;
+  /** How many tutorial levels have been finished (0, 1 or 2). */
+  tutorialsDone: number;
 }
 
 export const PROGRESS_KEY = 'lantern-logic/progress/v1';
@@ -24,6 +26,7 @@ export const emptyProgress = (): Progress => ({
   bestTimes: {},
   dailyStreak: 0,
   lastDailyDay: null,
+  tutorialsDone: 0,
 });
 
 export interface KeyValueStore {
@@ -51,7 +54,7 @@ export function saveProgress(store: KeyValueStore, progress: Progress): void {
 
 export interface Win {
   mode: Mode;
-  /** Level number for 'levels', day number for 'daily'. */
+  /** Level number for 'levels', day number for 'daily', tutorial number for 'tutorial'. */
   levelNumber: number;
   levelId: string;
   timeMs: number;
@@ -61,6 +64,10 @@ export interface Win {
 export function recordWin(p: Progress, win: Win): Progress {
   const best = p.bestTimes[win.levelId];
   const bestTimes = best === undefined || win.timeMs < best ? { ...p.bestTimes, [win.levelId]: win.timeMs } : p.bestTimes;
+
+  if (win.mode === 'tutorial') {
+    return { ...p, tutorialsDone: Math.max(p.tutorialsDone, win.levelNumber) };
+  }
 
   if (win.mode === 'levels') {
     const firstSolve = win.levelNumber === p.currentLevel;

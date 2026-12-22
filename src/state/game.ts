@@ -11,7 +11,7 @@ import { Board, CROSS, EMPTY, LANTERN, Level } from '../core/types';
 export const MAX_HEARTS = 3;
 const MAX_HISTORY = 200;
 
-export type Mode = 'levels' | 'daily';
+export type Mode = 'levels' | 'daily' | 'tutorial';
 export type GameStatus = 'playing' | 'won' | 'out-of-hearts';
 
 /** The last thing that happened, so the board knows which animation or sound to play. */
@@ -27,7 +27,7 @@ export type GameEvent =
 
 export interface GameState {
   mode: Mode;
-  /** Level number for mode 'levels', day number for mode 'daily'. */
+  /** Level number for 'levels', day number for 'daily', tutorial number for 'tutorial'. */
   levelNumber: number;
   level: Level;
   board: Board;
@@ -85,7 +85,8 @@ export function tap(s: GameState, i: number, now: number): GameState {
   const next = nextMark(s.board[i]);
   if (next === LANTERN) {
     if (isShortCircuit(s.level, s.board, i)) {
-      const hearts = s.hearts - 1;
+      // Tutorials demonstrate a short circuit on purpose, so they never cost a heart.
+      const hearts = s.mode === 'tutorial' ? s.hearts : s.hearts - 1;
       return withEvent(s, { type: 'short-circuit', index: i }, {
         hearts,
         status: hearts <= 0 ? 'out-of-hearts' : 'playing',

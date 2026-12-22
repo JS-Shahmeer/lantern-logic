@@ -11,6 +11,7 @@ import { computeLight } from '../../core/lighting';
 import { GameState } from '../../state/game';
 import { BeamSweep } from '../effects/BeamSweep';
 import { GlowUp } from '../effects/GlowUp';
+import { BlinkRing, Spotlight } from '../effects/Highlight';
 import { ShortCircuit, useShake } from '../effects/ShortCircuit';
 import { colors } from '../theme';
 import { boardGeometry } from './geometry';
@@ -27,9 +28,11 @@ interface Props {
   onTouchActive?: (active: boolean) => void;
   /** Player setting: skip sweeps, shakes, ripples and fireflies. */
   reduceEffects?: boolean;
+  /** Tutorial: cells to spotlight with a blinking ring; every other cell is dimmed. */
+  highlight?: number[];
 }
 
-export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive, reduceEffects = false }: Props) {
+export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive, reduceEffects = false, highlight = [] }: Props) {
   const { level, board, event, eventId, status } = game;
   const g = useMemo(() => boardGeometry(level.size, px), [level.size, px]);
   const light = useMemo(() => computeLight(level, board), [level, board]);
@@ -90,8 +93,10 @@ export function Board({ game, px, onTap, onDragStart, onDragOver, onTouchActive,
               {status !== 'won' && <LightLayer light={light} board={board} g={g} sweeping={placedIndex} />}
               {placedIndex >= 0 && status !== 'won' && <BeamSweep key={eventId} g={g} index={placedIndex} trigger={eventId} reduceEffects={reduceEffects} />}
               {status === 'won' && event.type === 'won' && <GlowUp level={level} g={g} from={event.index} reduceEffects={reduceEffects} />}
+              {highlight.length > 0 && status !== 'won' && <Spotlight g={g} cells={highlight} />}
               <Marks board={board} g={g} popIndex={status === 'won' ? -1 : placedIndex} popTrigger={eventId} />
               {shortIndex >= 0 && <ShortCircuit key={eventId} g={g} index={shortIndex} trigger={eventId} />}
+              {highlight.length > 0 && status !== 'won' && <BlinkRing key={highlight.join(',')} g={g} cells={highlight} />}
             </Group>
           </Group>
         </Canvas>

@@ -36,6 +36,7 @@ src/
   screens/             game screen shared by the level and daily routes
   app/                 module 9: Expo Router screens (home, levels, play/[level], daily, city, settings)
   feedback/            module 10: sounds and haptics for game events
+  tutorial/            the two guided tutorial levels and their step scripts
 tools/
   generator/           module 4: level generator (logic + CLI)
   prototype/           the browser prototype of the game, for reference
@@ -57,6 +58,7 @@ __tests__/             node:test unit tests
 | 8 | Effects | Done: beam sweep, short circuit, glow-up ripple, fireflies |
 | 9 | Screens (Expo Router) | Done: home, levels, play, daily, night city, settings |
 | 10 | Sound and haptics | Done: synthesized sounds, expo-audio, expo-haptics, mute settings |
+| + | Guided tutorial | Done: 2 scripted levels with spotlight, blinking highlight and pointer |
 | 11 | Ads (AdMob) | To do |
 | 12 | Remove-ads purchase | To do |
 | 13 | Analytics (Firebase) | To do |

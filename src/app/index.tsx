@@ -47,6 +47,9 @@ export default function Home() {
   const playedToday = progress.lastDailyDay === dayNumber(new Date());
   const total = levelCount();
   const current = Math.min(progress.currentLevel, total);
+  // New players start with the guided tutorial; anyone who has already solved a level skips it.
+  const needsTutorial = progress.tutorialsDone < 2 && progress.currentLevel === 1;
+  const play = () => router.push(needsTutorial ? `/tutorial/${progress.tutorialsDone + 1}` : `/play/${current}`);
 
   return (
     <Screen back={false} moon>
@@ -66,8 +69,8 @@ export default function Home() {
             color="gold"
             icon="play"
             label={progress.currentLevel > 1 ? `Level ${current}` : 'Play'}
-            detail={progress.currentLevel > 1 ? 'Continue' : 'Start your first puzzle'}
-            onPress={() => router.push(`/play/${current}`)}
+            detail={progress.currentLevel > 1 ? 'Continue' : needsTutorial ? 'Learn in 2 quick steps' : 'Start your first puzzle'}
+            onPress={play}
           />
           <Button
             color="pink"
@@ -80,7 +83,10 @@ export default function Home() {
             <Button flex color="cyan" icon="star" label="Levels" onPress={() => router.push('/levels')} />
             <Button flex color="violet" icon="city" label="City" onPress={() => router.push('/city')} />
           </View>
-          <Button size="small" icon="settings" label="Settings" onPress={() => router.push('/settings')} />
+          <View style={styles.row}>
+            <Button flex size="small" icon="school" label="How to play" onPress={() => router.push('/tutorial/1')} />
+            <Button flex size="small" icon="settings" label="Settings" onPress={() => router.push('/settings')} />
+          </View>
         </View>
       </ScrollView>
     </Screen>

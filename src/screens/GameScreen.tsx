@@ -233,6 +233,7 @@ export function GameScreen({ mode, levelNumber = 1 }: Props) {
                 <Text style={styles.rule}>{text}</Text>
               </View>
             ))}
+            <Button size="small" color="cyan" icon="school" label="Replay the tutorial" onPress={() => router.push('/tutorial/1')} />
           </Card>
         )}
       </ScrollView>

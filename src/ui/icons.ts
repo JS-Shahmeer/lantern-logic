@@ -48,6 +48,9 @@ export const iconDefs = {
   calm: { set: 'ion', glyph: 'leaf', badge: green, tint: '#9BF5C4' },
   touch: { set: 'ion', glyph: 'hand-left', badge: cyan, tint: '#8BEBFF' },
   link: { set: 'ion', glyph: 'heart-circle', badge: pink, tint: '#FF9CCB' },
+  tap: { set: 'mdi', glyph: 'gesture-tap', badge: gold, tint: '#FFFFFF' },
+  school: { set: 'ion', glyph: 'school', badge: cyan, tint: '#8BEBFF' },
+  next: { set: 'ion', glyph: 'arrow-forward', badge: gold, tint: '#FFFFFF' },
 } satisfies Record<string, IconDef>;
 
 export type IconName = keyof typeof iconDefs;
